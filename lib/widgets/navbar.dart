@@ -23,13 +23,12 @@ class Navbar extends StatelessWidget {
       child: Container(
         height: 70,
         decoration: BoxDecoration(
-          color: AppColors.dark.withOpacity(0.95),
+          color: AppColors.dark.withOpacity(0.97),
           border: Border(bottom: BorderSide(
             color: AppColors.orange.withOpacity(0.25))),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(children: [
-          // Logo
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 10, vertical: 5),
@@ -45,15 +44,12 @@ class Navbar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Compagnie Commerciale de',
-                  style: TextStyle(fontSize: 10,
-                    color: AppColors.muted)),
+                  style: TextStyle(fontSize: 10, color: AppColors.muted)),
                 Text("Construction et d'Etudes",
-                  style: TextStyle(fontSize: 10,
-                    color: AppColors.muted)),
+                  style: TextStyle(fontSize: 10, color: AppColors.muted)),
               ],
             ),
           const Spacer(),
-          // Desktop : liens normaux
           if (isWide) ...[
             _NavLink(label: 'Accueil',  onTap: onAccueil),
             const SizedBox(width: 24),
@@ -78,9 +74,8 @@ class Navbar extends StatelessWidget {
                 fontWeight: FontWeight.w500)),
             ),
           ],
-          // Mobile : hamburger
           if (!isWide)
-            _HamburgerMenu(
+            _HamburgerButton(
               onAccueil:  onAccueil,
               onServices: onServices,
               onAPropos:  onAPropos,
@@ -92,13 +87,13 @@ class Navbar extends StatelessWidget {
   }
 }
 
-class _HamburgerMenu extends StatefulWidget {
+class _HamburgerButton extends StatefulWidget {
   final VoidCallback onAccueil;
   final VoidCallback onServices;
   final VoidCallback onAPropos;
   final VoidCallback onContact;
 
-  const _HamburgerMenu({
+  const _HamburgerButton({
     required this.onAccueil,
     required this.onServices,
     required this.onAPropos,
@@ -106,97 +101,154 @@ class _HamburgerMenu extends StatefulWidget {
   });
 
   @override
-  State<_HamburgerMenu> createState() => _HamburgerMenuState();
+  State<_HamburgerButton> createState() => _HamburgerButtonState();
 }
 
-class _HamburgerMenuState extends State<_HamburgerMenu> {
-  bool _open = false;
+class _HamburgerButtonState extends State<_HamburgerButton> {
 
-  void _toggle() => setState(() => _open = !_open);
-
-  void _navigate(VoidCallback fn) {
-    setState(() => _open = false);
-    fn();
+  void _openMenu() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _MobileMenu(
+        onAccueil:  () { Navigator.pop(context); widget.onAccueil(); },
+        onServices: () { Navigator.pop(context); widget.onServices(); },
+        onAPropos:  () { Navigator.pop(context); widget.onAPropos(); },
+        onContact:  () { Navigator.pop(context); widget.onContact(); },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        // Bouton hamburger
-        IconButton(
-          onPressed: _toggle,
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: _open
-              ? const Icon(Icons.close,
-                  key: ValueKey('close'),
-                  color: AppColors.orange, size: 28)
-              : const Icon(Icons.menu,
-                  key: ValueKey('menu'),
-                  color: AppColors.light, size: 28),
-          ),
+    return IconButton(
+      onPressed: _openMenu,
+      icon: const Icon(Icons.menu,
+        color: AppColors.light, size: 28),
+    );
+  }
+}
+
+class _MobileMenu extends StatelessWidget {
+  final VoidCallback onAccueil;
+  final VoidCallback onServices;
+  final VoidCallback onAPropos;
+  final VoidCallback onContact;
+
+  const _MobileMenu({
+    required this.onAccueil,
+    required this.onServices,
+    required this.onAPropos,
+    required this.onContact,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.dark,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
-        // Menu déroulant
-        if (_open)
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Barre de fermeture
           Container(
-            width: MediaQuery.of(context).size.width,
+            margin: const EdgeInsets.only(top: 12, bottom: 8),
+            width: 40, height: 4,
             decoration: BoxDecoration(
-              color: AppColors.dark,
-              border: Border(bottom: BorderSide(
-                color: AppColors.orange.withOpacity(0.2)))),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              color: AppColors.muted.withOpacity(0.4),
+              borderRadius: BorderRadius.circular(2)),
+          ),
+          // Header avec X
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _MenuItem(
-                  label: 'Accueil',
-                  icon: Icons.home_outlined,
-                  onTap: () => _navigate(widget.onAccueil)),
-                _MenuItem(
-                  label: 'Services',
-                  icon: Icons.build_outlined,
-                  onTap: () => _navigate(widget.onServices)),
-                _MenuItem(
-                  label: 'A propos',
-                  icon: Icons.info_outline,
-                  onTap: () => _navigate(widget.onAPropos)),
-                _MenuItem(
-                  label: 'Contact',
-                  icon: Icons.mail_outline,
-                  onTap: () => _navigate(widget.onContact)),
-                // Bouton devis
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 5),
+                  color: AppColors.orange,
+                  child: const Text('3CE', style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16)),
+                ),
+                // Bouton X pour fermer
                 GestureDetector(
-                  onTap: () => _navigate(widget.onContact),
+                  onTap: () => Navigator.pop(context),
                   child: Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14),
-                    color: AppColors.orange,
-                    child: const Center(
-                      child: Text('DEVIS GRATUIT',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w500))),
+                    width: 36, height: 36,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppColors.muted.withOpacity(0.3)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.close,
+                      color: AppColors.light, size: 20),
                   ),
                 ),
               ],
             ),
           ),
-      ],
+          const Divider(color: Color(0x14FFFFFF), height: 1),
+          // Liens
+          _MobileMenuItem(
+            label: 'Accueil',
+            icon: Icons.home_outlined,
+            onTap: onAccueil),
+          _MobileMenuItem(
+            label: 'Services',
+            icon: Icons.build_outlined,
+            onTap: onServices),
+          _MobileMenuItem(
+            label: 'A propos',
+            icon: Icons.info_outline,
+            onTap: onAPropos),
+          _MobileMenuItem(
+            label: 'Contact',
+            icon: Icons.mail_outline,
+            onTap: onContact),
+          // Bouton devis
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: GestureDetector(
+              onTap: onContact,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                color: AppColors.orange,
+                child: const Center(
+                  child: Text('DEVIS GRATUIT',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      letterSpacing: 2,
+                      fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          ),
+          // Espace pour le bas de l'ecran
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 10),
+        ],
+      ),
     );
   }
 }
 
-class _MenuItem extends StatelessWidget {
+class _MobileMenuItem extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onTap;
 
-  const _MenuItem({
+  const _MobileMenuItem({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -207,18 +259,22 @@ class _MenuItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(
-          horizontal: 24, vertical: 16),
-        decoration: BoxDecoration(
+          horizontal: 24, vertical: 18),
+        decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(
-            color: AppColors.light.withOpacity(0.05)))),
+            color: Color(0x0AFFFFFF)))),
         child: Row(children: [
-          Icon(icon, color: AppColors.orange, size: 20),
+          Icon(icon, color: AppColors.orange, size: 22),
           const SizedBox(width: 16),
           Text(label.toUpperCase(), style: const TextStyle(
-            fontSize: 13, letterSpacing: 1.5,
+            fontSize: 15, letterSpacing: 2,
             color: AppColors.light,
-            fontWeight: FontWeight.w400)),
+            fontWeight: FontWeight.w500)),
+          const Spacer(),
+          const Icon(Icons.arrow_forward_ios,
+            color: AppColors.muted, size: 14),
         ]),
       ),
     );
